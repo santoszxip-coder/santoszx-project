@@ -7545,7 +7545,10 @@ var ready=null,auth=null,db=null,busy=false,applying=false,lastH=rd('mf_gh')||''
 function load(src){if(window.__fbLoad)return window.__fbLoad(src);return new Promise(function(res,rej){var done=false,s=document.createElement('script'),tm=setTimeout(function(){if(done)return;done=true;try{s.remove()}catch(e){}rej(new Error('timeout'))},12000);s.src=src;s.onload=function(){if(done)return;done=true;clearTimeout(tm);res()};s.onerror=function(){if(done)return;done=true;clearTimeout(tm);rej(new Error('net'))};document.head.appendChild(s)})}
 function sdk(){if(ready)return ready;
  ready=load(BASE+'firebase-app-compat.js').then(function(){return Promise.all([load(BASE+'firebase-auth-compat.js'),load(BASE+'firebase-database-compat.js')])}).then(function(){
-  if(!firebase.apps.length)firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();try{auth.useDeviceLanguage()}catch(e){}
+   if(!firebase.apps.length)firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.database();try{auth.useDeviceLanguage()}catch(e){}
+   /* No iPhone instalado na Tela de Início o armazenamento pode começar em outro contexto.
+      Tenta manter a sessão local, mas não bloqueia o login se o iOS recusar a persistência. */
+   return auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){return null});
  }).catch(function(e){ready=null;throw e});return ready}
 function authReady(){return new Promise(function(r){var o=auth.onAuthStateChanged(function(){o();r()})})}
 function errMsg(e){var c=(e&&e.code)||'',m=(e&&e.message)||'';
