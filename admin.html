@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14173f">
+<title>PROJECT SANTOSZX · Administração</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0812;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh;padding:24px}main{max-width:620px;margin:auto}.card{background:#16161e;border:3px solid #5c5a6a;padding:20px;box-shadow:0 8px 30px #0008}h1{color:#ffc107;margin:0 0 8px;font-size:25px}h2{font-size:18px;color:#8fe3ff;margin:24px 0 12px}.muted{color:#b4b3c0;font-size:13px;line-height:1.4}.status{min-height:24px;margin:12px 0;color:#ffc107;font-weight:bold}.ok{color:#3ddc84}.err{color:#ff7373}input,select,button{width:100%;padding:12px;margin:6px 0;font-size:16px;border-radius:0}input,select{background:#0b0912;border:2px solid #3a3447;color:#fff}button{border:0;border-bottom:4px solid #c47a00;background:#ffc107;color:#000;font-weight:bold;cursor:pointer}button.secondary{background:#3a3447;color:#fff;border-bottom-color:#22222c}.hidden{display:none}.row{display:flex;gap:8px}.row>*{flex:1}.lock{padding:10px;background:#241b38;border-left:4px solid #ffc107;margin-top:12px;word-break:break-all;font-size:12px}
+</style>
+</head>
+<body><main><section class="card">
+<h1>PROJECT SANTOSZX</h1><div class="muted">ÁREA DE ADMINISTRAÇÃO · somente proprietário</div>
+<div id="loginBox"><h2>Entrar</h2><input id="email" type="email" autocomplete="email" placeholder="E-mail da conta Firebase"><input id="pass" type="password" autocomplete="current-password" placeholder="Senha"><button id="login">ENTRAR</button></div>
+<div id="adminBox" class="hidden"><div class="lock">UID autorizado: <b id="uidText"></b></div>
+<h2>Dar diamantes</h2><input id="diaId" inputmode="numeric" placeholder="ID do jogador (6 a 10 números)"><input id="diaQty" type="number" inputmode="numeric" min="1" max="1000000" placeholder="Quantidade (1 a 1.000.000)"><button id="sendDia">ENVIAR DIAMANTES</button>
+<h2>Verificado</h2><input id="verId" inputmode="numeric" placeholder="ID do jogador (6 a 10 números)"><select id="verTier"><option value="1">Nível 1 · Iniciante</option><option value="2">Nível 2 · Destaque</option><option value="3" selected>Nível 3 · Elite</option><option value="4">Nível 4 · Lendário</option></select><div class="row"><button id="giveVer">DAR VERIFICADO</button><button id="removeVer" class="secondary">REMOVER</button></div><button id="logout" class="secondary">SAIR</button></div>
+<div id="status" class="status"></div></section></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+(function(){
+'use strict';
+var OWNER_UID='YuVn9UP3sARII8Ra5EBvQ8G15IV2';
+var CFG={apiKey:'AIzaSyAHOCASDjIXSYi1wa_yWGYiwYzVKV2EP5o',authDomain:'project-santoszx.firebaseapp.com',databaseURL:'https://project-santoszx-default-rtdb.firebaseio.com',projectId:'project-santoszx',storageBucket:'project-santoszx.firebasestorage.app',messagingSenderId:'345892088136',appId:'1:345892088136:web:5328065e66d0d58a9e6b7d'};
+var app=firebase.initializeApp(CFG),auth=app.auth(),db=app.database();
+var $=function(id){return document.getElementById(id)},st=$('status');
+function status(t,c){st.textContent=t||'';st.className='status '+(c||'')}
+function validId(x){return /^\d{6,10}$/.test(String(x||''))}
+function owner(u){return !!u&&u.uid===OWNER_UID}
+$('login').onclick=function(){var e=$('email').value.trim(),p=$('pass').value;if(!e||!p){status('Preencha e-mail e senha.','err');return}status('Conectando…');auth.signInWithEmailAndPassword(e,p).catch(function(err){status(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'E-mail ou senha incorretos.':String(err.message||err),'err')})};
+$('logout').onclick=function(){auth.signOut()};
+auth.onAuthStateChanged(function(u){if(!u){$('loginBox').classList.remove('hidden');$('adminBox').classList.add('hidden');return}if(!owner(u)){status('Esta conta não é a conta autorizada.','err');auth.signOut();return}$('loginBox').classList.add('hidden');$('adminBox').classList.remove('hidden');$('uidText').textContent=u.uid;status('Autorizado.','ok')});
+$('sendDia').onclick=function(){var id=$('diaId').value.replace(/\D/g,''),q=Math.floor(Number($('diaQty').value));if(!validId(id)){status('ID inválido.','err');return}if(!(q>=1&&q<=1000000)){status('Quantidade inválida.','err');return}var u=auth.currentUser;if(!owner(u)){status('Sessão não autorizada.','err');return}status('Enviando…');db.ref('social/gifts/'+id).push({a:q,t:firebase.database.ServerValue.TIMESTAMP,k:'d',f:'admin:'+OWNER_UID}).then(function(){status(q+' diamantes enviados para '+id+'.','ok');$('diaQty').value=''}).catch(function(e){status('Falha: '+(e.code||e.message),'err')})};
+$('giveVer').onclick=function(){setVer(true)};$('removeVer').onclick=function(){setVer(false)};
+function setVer(on){var id=$('verId').value.replace(/\D/g,''),tier=Number($('verTier').value),u=auth.currentUser;if(!validId(id)){status('ID inválido.','err');return}if(!owner(u)){status('Sessão não autorizada.','err');return}status(on?'Aplicando verificado…':'Removendo verificado…');var a=on?db.ref('social/verified/'+id).set(true):db.ref('social/verified/'+id).remove(),b=on?db.ref('social/verTier/'+id).set(tier):db.ref('social/verTier/'+id).remove();Promise.all([a,b]).then(function(){status(on?'Verificado nível '+tier+' concedido para '+id+'.':'Verificado removido de '+id+'.','ok')}).catch(function(e){status('Falha: '+(e.code||e.message),'err')})}
+})();
+</script></body></html>
