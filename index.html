@@ -7249,19 +7249,17 @@ function sha(s){var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x
   H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
  return H.map(function(x){return('00000000'+(x>>>0).toString(16)).slice(-8)}).join('')}
 window.__mfSha=sha;
-/* DONO: o arquivo é um jogo standalone, então a identidade do dono é o jogador local atual.
-   O selo é aplicado ao ID ativo e sincronizado com o servidor quando possível. */
+/* DONO: o arquivo é um jogo standalone; o painel pertence somente ao ID fixo.
+   Verificação e nível de selo só são concedidos manualmente pelo painel. */
 window.__mfOwnerReady=false;
+/* DONO FIXO: o ID da conta permanece 28769842; 00000000 é o código raro do proprietário. */
+var MF_OWNER_ID='28769842',MF_OWNER_CODE='00000000';
+window.__mfOwnerCode=MF_OWNER_CODE;
 function ownerApply(){
  try{
   var id=String(window.AFX&&AFX.AFS&&AFX.AFS.me||'');
-  if(!/^[0-9]{6,10}$/.test(id))return false;
+  if(id!==MF_OWNER_ID)return false;
   window.__mfOwnerReady=true;
-  var a=vget(); if(a.indexOf(id)<0){a.push(id);vset(a)}
-  try{if(window.__verTierSet)__verTierSet(id,4)}catch(e){}
-  try{if(AFX.VER.indexOf(id)<0)AFX.VER.push(id)}catch(e){}
-  try{vapply()}catch(e){}
-  try{var S=window.MPF&&MPF.soc&&MPF.soc();if(S){S.child('verified/'+id).set(true);S.child('verTier/'+id).set(4)}}catch(e){}
   return true;
  }catch(e){return false}
 }
@@ -7279,7 +7277,7 @@ function ownerButton(){
   document.body.appendChild(b);
  }catch(e){}
 }
-window.__mfPainel=function(){if(ownerApply())panel();else login()};
+window.__mfPainel=function(){if(ownerApply())panel()};
 setInterval(function(){try{if(ownerApply())ownerButton()}catch(e){}},1000);
 var ov=null,taps=[],fails=0,lockUntil=0;
 function css(){if(document.getElementById('mfPnS'))return;var s=document.createElement('style');s.id='mfPnS';
