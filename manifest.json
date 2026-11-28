@@ -1,0 +1,11 @@
+{
+  "name": "PROJECT SANTOSZX",
+  "short_name": "SANTOSZX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d1b3a",
+  "theme_color": "#14173f",
+  "description": "PROJECT SANTOSZX"
+}
