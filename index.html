@@ -2588,9 +2588,11 @@ window.__mfRedeem=function(code){
  return new Promise(res=>{let done=false;const end=o=>{if(!done){done=true;res(o)}};setTimeout(()=>end({st:'offline'}),12000);
   const ref=SC.child('codes/'+code);
   ref.once('value').then(sn=>{const v=sn.val();
-   const isE=!!v&&typeof v.e==='string'&&!!(window.__emoName&&window.__emoName(v.e)),isW=!!v&&typeof v.w==='string'&&!!(window.__wskName&&window.__wskName(v.w));   /* CODEGUIN de EMOTE: v.e = id do emote */
-   if(!v||(!isE&&!isW&&(typeof v.r!=='number'||!ITEM(v.r))))return end({st:'invalid'});
-   const id=isW?'w:'+v.w:(isE?'e:'+v.e:v.r),it={n:isW?String(window.__wskName(v.w)):(isE?String(window.__emoName(v.e)):ITEM(id).n)},u=v.u||{},mine=!!u[me];const has=x=>isW?!!(window.__wskList&&window.__wskList().some(q=>q.id===v.w&&q.own)):OWN.includes(x),giv=x=>isW?(window.__wskGive(v.w),{st:'ok',n:it.n}):give(x);
+   const isE=!!v&&typeof v.e==='string'&&!!(window.__emoName&&window.__emoName(v.e)),isW=!!v&&typeof v.w==='string'&&!!(window.__wskName&&window.__wskName(v.w)),isD=!!v&&Number.isFinite(+v.d)&&+v.d>=1&&+v.d<=1000000;   /* CÓDIGO DE EMOTE, ARMA OU DIAMANTES */
+   if(!v||(!isD&&!isE&&!isW&&(typeof v.r!=='number'||!ITEM(v.r))))return end({st:'invalid'});
+   const u=v.u||{},mine=!!u[me];
+   if(isD){if(mine)return end({st:'used'});if((+v.c||0)>=(+v.m||1))return end({st:'full'});ref.transaction(cur=>{if(cur===null)return cur;if(!cur||!Number.isFinite(+cur.d)||(+cur.d<1)||(+cur.d>1000000))return;if(cur.u&&cur.u[me])return;if((+cur.c||0)>=(+cur.m||1))return;cur.c=(+cur.c||0)+1;cur.u=cur.u||{};cur.u[me]=Date.now();return cur},(err,ok,snap)=>{if(err)return end({st:'error'});if(ok){var n=Math.floor(+v.d);window.__giveDia&&window.__giveDia(n);try{localStorage.setItem('mc_hud',JSON.stringify(HUD))}catch(e){}return end({st:'ok',n:n+' DIAMANTES'})}return end({st:'full'})},false);return}
+   const id=isW?'w:'+v.w:(isE?'e:'+v.e:v.r),it={n:isW?String(window.__wskName(v.w)):(isE?String(window.__emoName(v.e)):ITEM(id).n)};const has=x=>isW?!!(window.__wskList&&window.__wskList().some(q=>q.id===v.w&&q.own)):OWN.includes(x),giv=x=>isW?(window.__wskGive(v.w),{st:'ok',n:it.n}):give(x);
    if(mine)return end(has(id)?{st:'used'}:giv(id));       /* já era meu mas o item não chegou (app fechou): entrega de novo */
    if(has(id))return end({st:'owned',n:it.n});             /* já tem o item: não gasta o código */
    if((+v.c||0)>=(+v.m||1))return end({st:'full'});
