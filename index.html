@@ -7231,12 +7231,13 @@ body.hedit #wsBtn{display:none!important}
  function add(k,v){if(!v||SEEN[k])return;SEEN[k]=1;var id=String(v.i||''),x=censor(String(v.x||'').slice(0,80)),n=censor(String(v.n||'JOGADOR').slice(0,16));if(!okId(id)||!x.trim())return;
   MSG.push({k:k,i:id,n:n,x:x,t:+v.t||0});if(MSG.length>60)MSG.shift();
   var on=vis()&&MODE==='global';if(id!==me()&&!on){UNREAD++;tabStyle()}needAv(id);if(on)paint()}
- function listen(){if(REF)return;var S=soc();if(!S)return;
+ function chatAuth(){try{return !!(window.firebase&&firebase.auth&&firebase.auth().currentUser)}catch(e){return false}}
+ function listen(){if(REF)return;var S=soc();if(!S)return;if(!chatAuth()){status('ENTRE NA SUA CONTA PARA USAR O CHAT');return}
   try{REF=S.child('gc').orderByChild('t').limitToLast(40);REF.on('child_added',function(s){add(s.key,s.val())},function(e){REF=null;var c=e&&(e.code||e.message)||'';status('ERRO ONLINE'+(c?' · '+String(c).slice(0,28):''))});
    if(!PRUNED){PRUNED=true;S.child('gc').orderByChild('t').endAt(Date.now()-864e5).limitToFirst(25).once('value').then(function(s){s.forEach(function(c){c.ref.remove().catch(function(){})})}).catch(function(){})}}catch(e){REF=null}}
  setInterval(listen,1500);
 
- function send(){var S=soc();if(!S){status('SEM CONEXÃO ONLINE');return}
+ function send(){var S=soc();if(!S){status('SEM CONEXÃO ONLINE');return}if(!chatAuth()){status('ENTRE NA SUA CONTA PARA FALAR');return}
   var raw=String(IN.value||'').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);if(!raw)return;
   if(!okId(me())){status('ENTRE NA SUA CONTA PARA FALAR');return}
   var now=Date.now();if(now-LASTSEND<2500){status('AGUARDE UM POUCO...');return}
