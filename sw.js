@@ -1,4 +1,4 @@
-const CACHE = 'santoszx-shell-v1';
+const CACHE = 'santoszx-shell-v2';
 const ROOT = new URL('./', self.location.href).href;
 
 self.addEventListener('install', event => {
@@ -16,8 +16,10 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const request = event.request;
+  const isDocument = request.mode === 'navigate' || request.destination === 'document';
+  const networkRequest = isDocument ? new Request(request, {cache: 'no-store'}) : request;
   event.respondWith(
-    fetch(request).then(response => {
+    fetch(networkRequest).then(response => {
       if (response && response.ok && new URL(request.url).origin === self.location.origin) {
         const copy = response.clone();
         caches.open(CACHE).then(cache => cache.put(request, copy));
