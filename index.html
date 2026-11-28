@@ -7607,7 +7607,8 @@ window.__emailLogin=function(em,pw,mode){
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return Promise.resolve('E-MAIL INVÁLIDO');
  if(mode!=='reset'&&pw.length<6)return Promise.resolve('A SENHA PRECISA TER PELO MENOS 6 CARACTERES');
  beginBusy();
- return withTimeout(sdk().then(authReady),15000).then(function(){
+ /* No Safari/WebKit, não aguarde a restauração de uma sessão antiga antes de validar e-mail e senha. */
+ return withTimeout(sdk(),15000).then(function(){
   if(mode==='reset')return withTimeout(auth.sendPasswordResetEmail(em),15000).then(function(){return 'RESET'});
   var p=mode==='new'?auth.createUserWithEmailAndPassword(em,pw):auth.signInWithEmailAndPassword(em,pw);
   return withTimeout(p,15000).then(function(r){return r.user}).then(function(u){return withTimeout(sync(u),15000)})
