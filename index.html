@@ -6116,7 +6116,13 @@ window.__fbLoad=function(src){return window.__fbL[src]||(window.__fbL[src]=new P
       if(c){try{me.onDisconnect().remove()}catch(e){}force=true;pub=false}
       try{window.__netPaint&&window.__netPaint()}catch(e){}
     });
-    try{initSocial(db)}catch(e){console.warn('online: initSocial',e)}
+    /* AFX pode terminar depois do Firebase em Safari/WebView. Repetir a ligação social até o perfil local existir. */
+    var socialReady=false,socialTry=setInterval(function(){
+      if(socialReady)return;
+      try{if(!AX())return;initSocial(db);socialReady=!!SOC;if(socialReady)clearInterval(socialTry)}catch(e){console.warn('online: initSocial',e)}
+    },500);
+    try{if(AX()){initSocial(db);socialReady=!!SOC;if(socialReady)clearInterval(socialTry)}}catch(e){console.warn('online: initSocial',e)}
+    setTimeout(function(){try{clearInterval(socialTry)}catch(e){}},20000);
     setInterval(send,SEND_MS);
     requestAnimationFrame(frame);
     var hk=setInterval(function(){try{hookFire();if(window.fireShot&&window.fireShot.__mp)clearInterval(hk)}catch(e){}},1000);
@@ -7224,7 +7230,7 @@ body.hedit #wsBtn{display:none!important}
   MSG.push({k:k,i:id,n:n,x:x,t:+v.t||0});if(MSG.length>60)MSG.shift();
   var on=vis()&&MODE==='global';if(id!==me()&&!on){UNREAD++;tabStyle()}needAv(id);if(on)paint()}
  function listen(){if(REF)return;var S=soc();if(!S)return;
-  try{REF=S.child('gc').orderByChild('t').limitToLast(40);REF.on('child_added',function(s){add(s.key,s.val())},function(){REF=null;status('ERRO ONLINE')});
+  try{REF=S.child('gc').orderByChild('t').limitToLast(40);REF.on('child_added',function(s){add(s.key,s.val())},function(e){REF=null;var c=e&&(e.code||e.message)||'';status('ERRO ONLINE'+(c?' · '+String(c).slice(0,28):''))});
    if(!PRUNED){PRUNED=true;S.child('gc').orderByChild('t').endAt(Date.now()-864e5).limitToFirst(25).once('value').then(function(s){s.forEach(function(c){c.ref.remove().catch(function(){})})}).catch(function(){})}}catch(e){REF=null}}
  setInterval(listen,1500);
 
