@@ -7285,6 +7285,8 @@ function ownerApply(){
  }catch(e){return false}
 }
 function ownerButton(){
+ /* Administração agora fica somente em admin.html; não criar o painel flutuante no jogo. */
+ return;
  try{
   if(document.getElementById('mfOwnerBtn'))return;
   var b=document.createElement('button');b.id='mfOwnerBtn';b.type='button';b.title='Abrir painel do dono';b.setAttribute('aria-label','Abrir painel do dono');b.innerHTML='<span style="font-size:34px;line-height:1">★</span><small>DONO</small>';
