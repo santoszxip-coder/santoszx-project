@@ -5241,14 +5241,28 @@ st.textContent="body.pc:not(.hedit) #joy,body.pc:not(.hedit) #run,body.pc:not(.h
 +"body.pc.ingame:not(.hedit) #pchint{display:block}"
 +"body.pc.ingame.helpon:not(.hedit) #pchelp{display:block}"
 +"#pchelp b{display:block;margin-bottom:2px;color:#ffc107;letter-spacing:.08em;font-size:11px}"
-+"#pchelp kbd{display:inline-block;min-width:22px;margin-right:8px;padding:0 6px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-bottom-width:2px;font:700 11px/18px system-ui,sans-serif;text-align:center}";
++"#pchelp kbd{display:inline-block;min-width:22px;margin-right:8px;padding:0 6px;border-radius:4px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);border-bottom-width:2px;font:700 11px/18px system-ui,sans-serif;text-align:center}"
++"#pcstatus{display:none;position:fixed;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;pointer-events:none;padding:7px 10px;border-radius:7px;background:rgba(8,12,18,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 3px 14px rgba(0,0,0,.28);color:rgba(255,255,255,.82);font:700 10px/1.35 system-ui,sans-serif;letter-spacing:.04em;text-align:right;text-shadow:0 1px 2px #000}"
++"body.pc.ingame:not(.hedit) #pcstatus{display:block}"
++"#pcstatus i{font-style:normal;color:#ffc107;margin-left:7px}"
++"#pcstatus .pc-on{color:#78e08f}";
 document.head.appendChild(st);
 const hint=document.createElement('div');hint.id='pchint';
 hint.textContent="para saber os controles aperte F1";
 B.appendChild(hint);
 const help=document.createElement('div');help.id='pchelp';
-help.innerHTML="<b>CONTROLES</b><div><kbd>W A S D</kbd>mover</div><div><kbd>Mouse</kbd>olhar</div><div><kbd>Clique esq.</kbd>atirar</div><div><kbd>Clique dir.</kbd>abrir/fechar mira</div><div><kbd>Shift</kbd>correr</div><div><kbd>Espaço</kbd>pular</div><div><kbd>C</kbd>agachar</div><div><kbd>R</kbd>recarregar</div><div><kbd>G</kbd>gelo (clique esq. joga)</div><div><kbd>T</kbd>gelo automático</div><div><kbd>V</kbd>microfone</div><div><kbd>1 2 3</kbd>armas</div><div><kbd>Esc</kbd>soltar o mouse</div><div><kbd>F1</kbd>fechar este painel</div>";
+help.innerHTML="<b>CONTROLES</b><div><kbd>W A S D</kbd>mover</div><div><kbd>Mouse</kbd>olhar</div><div><kbd>Clique esq.</kbd>atirar</div><div><kbd>Clique dir.</kbd>abrir/fechar mira</div><div><kbd>Shift</kbd>correr</div><div><kbd>Espaço</kbd>pular</div><div><kbd>C</kbd>agachar</div><div><kbd>R</kbd>recarregar</div><div><kbd>G</kbd>gelo (clique esq. joga)</div><div><kbd>T</kbd>gelo automático</div><div><kbd>V</kbd>microfone</div><div><kbd>1 2 3</kbd>armas</div><div><kbd>Q</kbd>próxima arma</div><div><kbd>E</kbd>emote</div><div><kbd>Esc</kbd>soltar o mouse</div><div><kbd>F1</kbd>fechar este painel</div>";
 B.appendChild(help);
+const pcstatus=document.createElement('div');pcstatus.id='pcstatus';pcstatus.innerHTML='<span id="pcAim">MIRA: OFF</span><i>•</i><span id="pcFire">TIRO: OFF</span><i>•</i><span id="pcRun">CORRER: OFF</span><i>•</i><span id="pcCrouch">AGACHAR: OFF</span>';
+B.appendChild(pcstatus);
+function paintPCStatus(){
+ const a=document.getElementById('pcAim'),f=document.getElementById('pcFire'),r=document.getElementById('pcRun'),c=document.getElementById('pcCrouch');
+ if(a){a.textContent='MIRA: '+(typeof scoped!=='undefined'&&scoped?'ON':'OFF');a.className=typeof scoped!=='undefined'&&scoped?'pc-on':''}
+ if(f){const on=document.getElementById('fire')?.classList.contains('on')||!!fireHeld;f.textContent='TIRO: '+(on?'ON':'OFF');f.className=on?'pc-on':''}
+ if(r){const on=typeof autoRun!=='undefined'&&!!autoRun;r.textContent='CORRER: '+(on?'ON':'OFF');r.className=on?'pc-on':''}
+ if(c){c.textContent='AGACHAR: '+(window.__crouching?'ON':'OFF');c.className=window.__crouching?'pc-on':''}
+}
+setInterval(()=>{try{paintPCStatus()}catch(e){}},120);
 addEventListener('keydown',e=>{if(e.code!=='F1')return;e.preventDefault();if(e.repeat)return;if(state==='game')B.classList.toggle('helpon')},true);
 let pc=false;
 const setPC=v=>{if(pc===v)return;pc=v;B.classList.toggle('pc',v);if(!v&&document.pointerLockElement)document.exitPointerLock()};
@@ -5271,13 +5285,13 @@ addEventListener('pointerdown',e=>{
 },true);
 addEventListener('mousedown',e=>{if(!(pc&&state==='game'&&!busy()&&!skip(e.target)))return;e.preventDefault();if(!locked()&&renderer.domElement.requestPointerLock){try{renderer.domElement.requestPointerLock()}catch(_){}}},true);
 const rel=e=>{if(e.pointerType==='mouse'&&e.button===0)fireHeld=false};
-addEventListener('pointerup',rel,true);addEventListener('pointercancel',rel,true);addEventListener('blur',()=>{fireHeld=false});
+addEventListener('pointerup',rel,true);addEventListener('pointercancel',rel,true);addEventListener('blur',()=>{fireHeld=false;for(const k in K)K[k]=0;try{crouchSet(false)}catch(e){}});
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')setPC(true)},true);
 addEventListener('mousemove',e=>{if(!pc||state!=='game'||!locked())return;addYaw(-e.movementX*.005625*sk());pitch=Math.max(PMIN,Math.min(PMAX,pitch+e.movementY*.0045*skv()))});
 addEventListener('contextmenu',e=>{if(pc&&state==='game')e.preventDefault()});
 addEventListener('keydown',e=>{
  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
- if(!['Space','ShiftLeft','ShiftRight','KeyS','ArrowDown','KeyR','KeyW','KeyA','KeyD'].includes(e.code))return;
+ if(!['Space','ShiftLeft','ShiftRight','KeyS','ArrowDown','KeyR','KeyQ','KeyE','KeyW','KeyA','KeyD'].includes(e.code))return;
  if(state!=='game'||busy())return;
  if(e.code==='KeyW'||e.code==='KeyA'||e.code==='KeyD'){setPC(true);return}
  setPC(true);
@@ -5285,6 +5299,13 @@ addEventListener('keydown',e=>{
  else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();if(!e.repeat){autoRun=!autoRun;$('run').classList.toggle('on',autoRun)}}
  else if(e.code==='KeyS'||e.code==='ArrowDown'){if(autoRun)stopRun()}
  else if(e.code==='KeyR'){if(!e.repeat)startReload()}
+ else if(e.code==='KeyQ'){
+  e.preventDefault();if(e.repeat||typeof SLOTS==='undefined'||!SLOTS.length)return;
+  const n=Math.max(0,SLOTS.indexOf(EQ));equip(SLOTS[(n+1)%SLOTS.length]);
+ }
+ else if(e.code==='KeyE'){
+  e.preventDefault();if(e.repeat)return;const em=document.getElementById('emo');if(em)em.dispatchEvent(new Event('pointerdown',{cancelable:true}));
+ }
 },true);
 })();
 </script><style>#mm{position:fixed;left:50%;top:calc(max(6px,env(safe-area-inset-top)) - 6px);transform:translateX(-50%);z-index:60;display:none;width:min(150px,34vw);padding:3px 26px 4px 8px;text-align:center;color:#2a1c00;font-family:'Silkscreen',system-ui,sans-serif;background:linear-gradient(115deg,#ffb300,#ffd54a 45%,#ffb300);clip-path:polygon(0 0,100% 0,100% 82%,94% 100%,6% 100%,0 82%);border-bottom:3px solid #7a5200;box-shadow:0 3px 10px #0009}
